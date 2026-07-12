@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Pollution Precautions{% endblock %}
+
+{% block content %}
+<section class="precautions-section py-5 bg-light">
+    <div class="container">
+        <h2 class="display-5 fw-bold text-center mb-5">Precautions for NO₂ and O₃ Pollution</h2>
+
+        <div class="row g-4">
+            <!-- NO2 Precautions Card -->
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-danger text-white text-center">
+                        Nitrogen Dioxide (NO₂)
+                    </div>
+                    <div class="card-body">
+                        <p>NO₂ is a harmful pollutant that can irritate the lungs and worsen respiratory diseases. Take these precautions:</p>
+                        <ul>
+                            <li>Limit outdoor activities, especially running or cycling.</li>
+                            <li>Keep windows and doors closed during high NO₂ levels.</li>
+                            <li>Use air purifiers indoors if available.</li>
+                            <li>Wear a mask (N95 recommended) if going outside.</li>
+                            <li>Monitor your local air quality reports regularly.</li>
+                        </ul>
+                        <div class="text-center mt-3">
+                            <i class="bi bi-cloud-fog-fill text-danger" style="font-size:2rem;"></i>
+                        </div>
+                    </div>
+                    <div class="card-footer text-muted text-center">Stay Safe!</div>
+                </div>
+            </div>
+
+            <!-- O3 Precautions Card -->
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-warning text-dark text-center">
+                        Ozone (O₃)
+                    </div>
+                    <div class="card-body">
+                        <p>High O₃ levels can cause throat irritation and worsen asthma. Recommended precautions:</p>
+                        <ul>
+                            <li>Avoid outdoor exercises during peak O₃ hours (afternoon).</li>
+                            <li>Close windows and use AC or purifiers indoors.</li>
+                            <li>Drink plenty of water to keep airways moist.</li>
+                            <li>Use masks outdoors if necessary.</li>
+                            <li>Check daily air quality forecasts.</li>
+                        </ul>
+                        <div class="text-center mt-3">
+                            <i class="bi bi-brightness-high-fill text-warning" style="font-size:2rem;"></i>
+                        </div>
+                    </div>
+                    <div class="card-footer text-muted text-center">Protect Yourself!</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5 text-center">
+            <p class="lead">For moderate or high pollution levels, always follow these precautions to minimize health risks. Stay informed and stay safe!</p>
+        </div>
+    </div>
+
+    <style>
+        .card-header {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        .card-body ul {
+            padding-left: 1rem;
+        }
+        .card-body ul li {
+            margin-bottom: 0.5rem;
+        }
+        .precautions-section {
+            background: linear-gradient(120deg, #fdfcfb, #e2e2e2);
+        }
+        .card {
+            border-radius: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}AeroCast - Intelligent Air Quality Forecasting{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Home page styles (existing ones kept) */
+    /* ... all your hero, feature-card, aqi-card styles ... */
+
+    /* Offline overlay styles */
+    .offline-overlay {
+        display: none; /* hidden by default */
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255,255,255,0.95);
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 20px;
+    }
+    .offline-card {
+        background-color: #ffffff;
+        padding: 3rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        max-width: 600px;
+    }
+    .offline-icon {
+        font-size: 4rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content_wrapper %}
+<!-- Hero Section (existing home page) -->
+<section class="hero">
+    <div class="container">
+        <h1 class="display-3 fw-bold">Breathe Smarter, Live Better.</h1>
+        <p class="lead fs-4 my-4">AeroCast delivers hyper-local, AI-powered air quality forecasts directly to you.</p>
+        <a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'signup' %}{% endif %}" class="btn btn-primary btn-lg">Get Your Free Forecast</a>
+    </div>
+</section>
+
+<!-- Your other home page sections (features, AQI, pollutants) go here -->
+
+<!-- Offline Overlay -->
+<div id="offlineOverlay" class="offline-overlay">
+    <div class="offline-card">
+        <div class="offline-icon">
+            <i class="bi bi-wifi-off"></i>
+        </div>
+        <h1 class="display-5 fw-bold">You're Currently Offline</h1>
+        <p class="lead mt-3">
+            It looks like your internet connection has been lost. While you're offline, some features like live forecasting will not be available.
+        </p>
+        <p>
+            Any pages that have been previously cached can still be accessed.
+        </p>
+        <button onclick="location.reload()" class="btn btn-primary mt-4">Try Reloading</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Custom JS for Scroll Animations -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Scroll animation for sections
+        const sections = document.querySelectorAll('.section');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        sections.forEach(section => observer.observe(section));
+
+        // Offline detection
+        const offlineOverlay = document.getElementById('offlineOverlay');
+        function updateOnlineStatus() {
+            if (!navigator.onLine) {
+                offlineOverlay.style.display = 'flex';
+            } else {
+                offlineOverlay.style.display = 'none';
+            }
+        }
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        updateOnlineStatus(); // check on page load
+    });
+</script>
+{% endblock %}

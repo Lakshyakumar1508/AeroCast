@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AeroCast Bot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* 🌤️ AeroCast Chatbot Theme */
+.chatbot {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+    font-family: 'Poppins', sans-serif;
+}
+.chatbot-toggle {
+    background: linear-gradient(135deg, #0077b6, #00b4d8);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    font-size: 26px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    transition: all 0.3s ease;
+}
+.chatbot-toggle:hover { transform: scale(1.1); }
+.chat-window {
+    width: 330px;
+    height: 470px;
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+}
+/* Header */
+.chat-header {
+    background: linear-gradient(135deg, #0096c7, #48cae4);
+    color: white;
+    padding: 12px 15px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.chat-header button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    margin-left: 5px;
+}
+/* Messages */
+.chat-messages {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    background-color: #f4f9fc;
+}
+.chat-message {
+    margin: 6px 0;
+    padding: 9px 13px;
+    border-radius: 18px;
+    max-width: 80%;
+    word-wrap: break-word;
+    animation: fadeIn 0.2s ease-in;
+}
+.chat-message.user {
+    background: #d1f4ff;
+    align-self: flex-end;
+    border-bottom-right-radius: 5px;
+}
+.chat-message.bot {
+    background: #e6f7ff;
+    align-self: flex-start;
+    border-bottom-left-radius: 5px;
+    cursor: pointer;
+}
+.chat-message.bot.loading {
+    color: #555;
+    font-style: italic;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+/* Input Bar */
+.chat-input {
+    display: flex;
+    border-top: 1px solid #ddd;
+    padding: 6px;
+    background: #ffffff;
+}
+.chat-input input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #cce5f6;
+    border-radius: 20px;
+    outline: none;
+    margin-right: 6px;
+    font-size: 14px;
+}
+.chat-input button {
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#send-btn { background: #0096c7; }
+.mic-btn { background: #ff9800; }
+.mic-btn.listening { background: #d32f2f; }
+#stop-btn { background: #e63946; }
+</style>
+</head>
+<body>
+
+<div class="chatbot">
+    <button class="chatbot-toggle" id="chatbot-toggle">💬</button>
+    <div class="chat-window" id="chat-window">
+        <div class="chat-header">
+            <span>AeroCast Bot</span>
+            <div>
+                <button id="lang-toggle">EN</button>
+                <button id="stop-btn">🛑 Stop</button>
+                <button id="close-btn">✖</button>
+            </div>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input">
+            <input type="text" id="chat-input-field" placeholder="Ask about air quality...">
+            <button class="mic-btn" id="mic-btn">🎤</button>
+            <button id="send-btn">➤</button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const chatbotToggle = document.getElementById("chatbot-toggle");
+    const chatWindow = document.getElementById("chat-window");
+    const closeBtn = document.getElementById("close-btn");
+    const chatMessages = document.getElementById("chat-messages");
+    const inputField = document.getElementById("chat-input-field");
+    const sendBtn = document.getElementById("send-btn");
+    const micBtn = document.getElementById("mic-btn");
+    const langToggle = document.getElementById("lang-toggle");
+    const stopBtn = document.getElementById("stop-btn");
+
+    let messages = [
+        { sender: "bot", reply_hi: "👋 नमस्ते! मैं AeroCast Bot हूँ — आपका वायु गुणवत्ता सहायक।", reply_en: "👋 Hi! I’m AeroCast Bot — your air quality assistant." }
+    ];
+    let currentLang = "en";
+
+    // 🎙️ Tap-to-speak (TTS)
+    const speak = (text) => {
+        if (!text) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = /[\u0900-\u097F]/.test(text) ? 'hi-IN' : 'en-US';
+        utterance.rate = 1;
+        utterance.pitch = 1;
+        window.speechSynthesis.speak(utterance);
+    };
+
+    stopBtn.addEventListener("click", () => {
+        window.speechSynthesis.cancel(); // stop TTS
+    });
+
+    const renderMessages = () => {
+        chatMessages.innerHTML = "";
+        messages.forEach(msg => {
+            const msgDiv = document.createElement("div");
+            msgDiv.className = `chat-message ${msg.sender}`;
+            if(msg.sender === "bot") {
+                msgDiv.textContent = currentLang === "hi" ? msg.reply_hi || msg.text : msg.reply_en || msg.text;
+                msgDiv.addEventListener("click", () => speak(msgDiv.textContent));
+            } else {
+                msgDiv.textContent = msg.text;
+            }
+            chatMessages.appendChild(msgDiv);
+        });
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    };
+
+    const showLoading = () => {
+        const loadingDiv = document.createElement("div");
+        loadingDiv.className = "chat-message bot loading";
+        loadingDiv.id = "loading-indicator";
+        loadingDiv.textContent = "⏳ Analyzing air data...";
+        chatMessages.appendChild(loadingDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    };
+
+    const removeLoading = () => {
+        const loading = document.getElementById("loading-indicator");
+        if (loading) loading.remove();
+    };
+
+    const fetchLocation = () => new Promise(resolve => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                pos => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+                err => resolve(null)
+            );
+        } else resolve(null);
+    });
+
+    const sendMessage = async (customInput) => {
+        const textToSend = customInput || inputField.value.trim();
+        if (!textToSend) return;
+        messages.push({ sender: "user", text: textToSend });
+        renderMessages();
+        inputField.value = "";
+        showLoading();
+
+        const currentCoords = await fetchLocation();
+
+        try {
+            const res = await fetch("/chatbot/api/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: textToSend, coords: currentCoords })
+            });
+            const data = await res.json();
+            messages.push({ sender: "bot", reply_hi: data.reply_hi, reply_en: data.reply_en });
+        } catch (err) {
+            console.error(err);
+            messages.push({
+                sender: "bot",
+                reply_hi: "⚠️ सर्वर से कनेक्ट नहीं कर पाया। कृपया बाद में पुनः प्रयास करें।",
+                reply_en: "⚠️ Could not connect to the AeroCast server. Please try again later."
+            });
+        } finally {
+            removeLoading();
+            renderMessages();
+        }
+    };
+
+    // 🎤 Speech Recognition
+    const startListening = () => {
+        if (!("webkitSpeechRecognition" in window)) { alert("❌ Speech recognition not supported."); return; }
+        const recognition = new webkitSpeechRecognition();
+        recognition.lang = "en-IN";
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        micBtn.classList.add("listening");
+        recognition.start();
+        recognition.onresult = e => { const t = e.results[0][0].transcript; inputField.value = t; sendMessage(t); };
+        recognition.onerror = e => console.error(e.error);
+        recognition.onend = () => micBtn.classList.remove("listening");
+    };
+
+    // 🔘 Event Listeners
+    chatbotToggle.addEventListener("click", () => { chatWindow.style.display = "flex"; chatbotToggle.style.display = "none"; });
+    closeBtn.addEventListener("click", () => { chatWindow.style.display = "none"; chatbotToggle.style.display = "block"; });
+    sendBtn.addEventListener("click", () => sendMessage());
+    inputField.addEventListener("keydown", e => e.key === "Enter" && sendMessage());
+    micBtn.addEventListener("click", startListening);
+    langToggle.addEventListener("click", () => {
+        currentLang = currentLang === "en" ? "hi" : "en";
+        langToggle.textContent = currentLang.toUpperCase();
+        renderMessages();
+    });
+
+    renderMessages();
+});
+</script>
+
+</body>
+</html>

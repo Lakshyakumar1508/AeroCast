@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Air quality at {{ location }} | AeroCast{% endblock %}
+{% block content %}
+<section class="dashboard-shell">
+  <header class="page-heading">
+    <p class="eyebrow">Live air quality</p>
+    <h1>{{ location }}</h1>
+    {% if observed_at %}<p>Updated {{ observed_at }}</p>{% endif %}
+  </header>
+  {% if live_o3 != None %}
+  <div class="metric-grid">
+    <article class="metric-card metric-ozone"><span>Observed O₃</span><strong>{{ live_o3|floatformat:2 }}</strong><small>µg/m³</small></article>
+    <article class="metric-card metric-nitrogen"><span>Observed NO₂</span><strong>{{ live_no2|floatformat:2 }}</strong><small>µg/m³</small></article>
+  </div>
+  {% endif %}
+  {% if forecast_unavailable %}
+  <div class="status-panel" role="status"><i class="bi bi-info-circle"></i><div><strong>Forecast unavailable</strong><p>{{ forecast_unavailable }}</p></div></div>
+  {% elif o3_forecast != None %}
+  <h2 class="section-title">Forecast</h2>
+  <div class="metric-grid">
+    <article class="metric-card metric-ozone"><span>O₃ forecast</span><strong>{{ o3_forecast }}</strong><small>µg/m³ · {{ o3_level }}</small></article>
+    <article class="metric-card metric-nitrogen"><span>NO₂ forecast</span><strong>{{ no2_forecast }}</strong><small>µg/m³ · {{ no2_level }}</small></article>
+  </div>
+  <p class="forecast-meta">Generated {{ generated_at }} · Target {{ forecast_target_at }} · Horizon {{ forecast_horizon }} · Model {{ model_version }}. Categories are project-specific alert bands, not official AQI categories.</p>
+  {% endif %}
+</section>
+{% endblock %}
